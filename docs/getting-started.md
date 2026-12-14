@@ -1,11 +1,44 @@
 # Getting started
 
-This page shows how to add goblade-cache to a project and where to go from there.
+Install goblade-cache, attach the directive to a GoBlade engine, and render the same view twice to see how a cache hit reuses the first chunk.
 
-Add the module:
-
-```sh
+```shellscript
 go get github.com/bowerbird-si/goblade-cache
 ```
 
-Then follow the quick start in the [README](https://github.com/bowerbird-si/goblade-cache#quick-start).
+The example below runs with `go test`.
+
+```go
+package cache_test
+
+import (
+	"fmt"
+
+	"github.com/bowerbird-si/goblade"
+	"github.com/bowerbird-si/goblade-cache"
+)
+
+func Example() {
+	opt, err := cache.Option(new(cache.MemoryStore), cache.DefaultConfig())
+	if err != nil {
+		panic(err)
+	}
+	engine := goblade.New(opt)
+	const view = "@cache('news:v1', 60)<b>{{ title }}</b>@endcache"
+	for _, title := range []string{"First & foremost", "New title"} {
+		html, err := engine.RenderString(view, map[string]any{"title": title})
+		if err != nil {
+			panic(err)
+		}
+		fmt.Println(html)
+	}
+	// Output:
+	// <b>First &amp; foremost</b>
+	// <b>First &amp; foremost</b>
+}
+```
+
+`DefaultConfig()` enables reads, sets a one-hour default TTL and reserves the
+`blade:chunk:` prefix. The example uses an explicit TTL of 60 seconds. Keep the
+same store across renders. Use the [Laravel adapter](laravel.md) to use your
+application's default cache instead of a process-local store.

@@ -1,8 +1,9 @@
 goblade-cache
 Copyright (c) 2026 Bowerbird SI. MIT License (see LICENSE).
 
-This software reproduces the behaviour of, and includes code translated from, the following project.
-That code remains under the project's licence, whose notice follows.
+This software reproduces the behaviour of the following project. Its licence notice follows.
+The PHP conformance case inputs and results come from oxblade-cache
+(https://github.com/bowerbird-si/oxblade-cache), distributed under the MIT licence.
 
 --------------------------------------------------------------------------------
 ryangjchandler/blade-cache-directive v1.1.1
@@ -11,7 +12,7 @@ Licence: MIT
 
 The MIT License (MIT)
 
-Copyright (c) ryangjchandler <support@ryangjchandler.co.uk>
+Copyright (c) ryangjchandler
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal

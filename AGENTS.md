@@ -40,9 +40,12 @@ matching one before you start:
 
 | Path | What |
 | --- | --- |
-| `*.go` | The package `gobladecache` |
+| `*.go` | The standalone package `cache` |
+| `laravel/` | Laravel for Go integration |
 | `docs/` | User documentation, published on oss.bowerbird.si |
 | `design/` | Specs, decisions, threat model |
+| `testdata/cases/` | Shared replay inputs copied from the fixture owner |
 | `testdata/conformance/` | The shared PHP fixtures, copied from their owner |
+| `testdata/go-differences.json` | Pinned PHP and Go outcomes for deliberate differences |
 | `parity.toml` | The coverage matrix |
 | `kit.toml` | The kit pin and settings |

@@ -1,8 +1,14 @@
 # goblade-cache
 
-Go port of [`ryangjchandler/blade-cache-directive`](https://github.com/ryangjchandler/blade-cache-directive): cache chunks of a Blade template with @cache and @endcache in goblade and Laravel for Go's cache store.
+Cache the HTML rendered between `@cache` and `@endcache` in GoBlade or Laravel for Go. A hit returns the stored chunk and skips its body.
 
-| If you want to… | Read |
-| --- | --- |
-| Install the package and use it for the first time | [Getting started](getting-started.md) |
-| Find the Go equivalent of a PHP call | [Migrating from PHP](migrating-from-php.md) |
+- [Getting started](getting-started.md)
+- [The cache directive](cache-directive.md)
+- [Laravel for Go](laravel.md)
+- [Cache stores](cache-stores.md)
+- [Cookbook](cookbook.md)
+- [Migrating from PHP](migrating-from-php.md)
+- [Security](security.md)
+- [Troubleshooting](troubleshooting.md)
+
+Community package, not affiliated with Laravel.

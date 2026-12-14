@@ -1,0 +1,22 @@
+tagline = "Cache rendered GoBlade fragments in memory or in Laravel for Go."
+lead = "Store the HTML from a Blade block under a key and expiry. A hit skips the body. The conformance suite replays 88 PHP fixtures."
+install = "go get github.com/bowerbird-si/goblade-cache"
+
+[[feature]]
+title = "Lazy cache hits"
+text = "Reuse the stored HTML without evaluating any expression inside the block."
+
+[[feature]]
+title = "Expiring chunks"
+text = "Pass seconds or a date and set a default lifetime, namespace and byte limit."
+
+[[feature]]
+title = "Laravel for Go"
+text = "Use the default cache repository or supply a store to a standalone GoBlade engine."
+
+[[example]]
+title = "Cache a heading for one minute"
+lang = "blade"
+code = '''
+@cache('news:v1', 60)<b>{{ title }}</b>@endcache
+'''

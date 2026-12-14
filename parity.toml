@@ -17,260 +17,472 @@ source = "github.com/bowerbird-si/oxblade-cache@5fdb7955d201dd60e23ced21b6f32ca7
 path = "testdata/conformance"
 
 [parity]
-level = "partial"
+level = "full"
 verified = 2026-12-14
 
-# The ability rows come from the owner: `scripts/kit parity sync` adds them as planned rows. Set each
-# row's status and tests for this port; the ids stay the owner's.
+# Go replay covers all copied fixtures. Divergent step results are pinned in testdata/go-differences.json.
 
 [[ability]]
 id = "directive.cache"
 upstream = "@cache($key, $ttl = null)"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "cache_test.go::TestLazyCacheHit",
+    "testdata/conformance/calls.json#miss-then-hit",
+]
 
 [[ability]]
 id = "directive.endcache"
 upstream = "@endcache"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "cache_test.go::TestArgumentsAndCloser",
+    "testdata/conformance/directives.json#newline-after-tags",
+]
 
 [[ability]]
 id = "directive.spelling"
 upstream = "How Blade spells the directives: case-sensitive, not after a word character, the newline after a tag, @@ escapes, @verbatim, comments"
-status = "planned"
+status = "diverged"
 core = true
+reason = "GoBlade recognizes directive names case-insensitively. An unbalanced pair reports a GoBlade syntax error."
+tests = [
+    "testdata/conformance/directives.json#case-sensitive",
+    "testdata/conformance/directives.json#escaped-tags",
+    "testdata/conformance/directives.json#verbatim",
+    "testdata/conformance/directives.json#comment",
+    "testdata/conformance/directives.json#not-after-an-underscore",
+    "testdata/conformance/directives.json#crlf-after-tags",
+]
 
 [[ability]]
 id = "directive.unbalanced"
 upstream = "@endcache without @cache and @cache without @endcache fail"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "testdata/conformance/directives.json#endcache-alone",
+    "testdata/conformance/directives.json#cache-without-endcache",
+    "testdata/conformance/directives.json#escaped-opener-alone",
+]
 
 [[ability]]
 id = "directive.endcache-arguments"
 upstream = "@endcache('x'): the arguments are ignored"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "cache_test.go::TestArgumentsAndCloser",
+    "testdata/conformance/directives.json#closing-tag-arguments",
+]
 
 [[ability]]
 id = "directive.hit"
 upstream = "A hit echoes the stored chunk and the body is not rendered"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "cache_test.go::TestLazyCacheHit",
+    "testdata/conformance/render.json#hit-skips-the-body",
+    "testdata/conformance/render.json#empty-body",
+]
 
 [[ability]]
 id = "directive.miss"
 upstream = "A miss renders the body, stores it and echoes it once"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "cache_test.go::TestLazyCacheHit",
+    "testdata/conformance/calls.json#miss-then-hit",
+    "testdata/conformance/calls.json#default-ttl-call",
+]
 
 [[ability]]
 id = "directive.expiry"
 upstream = "A stored chunk is gone at store time plus its TTL"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "cache_test.go::TestTTLExpiryAndDisabled",
+    "testdata/conformance/render.json#hit-within-ttl",
+    "testdata/conformance/render.json#expiry-at-one-second",
+    "testdata/conformance/render.json#database-expiry-at-one-second",
+]
 
 [[ability]]
 id = "directive.calls"
 upstream = "has() then get() on a hit, has() then put() on a miss, each with its cache event; a false put() is ignored"
-status = "planned"
+status = "diverged"
 core = true
+reason = "A hit takes one read and a miss takes one read and a write. A backend failure is returned to GoBlade."
+tests = [
+    "cache_test.go::TestLazyCacheHit",
+    "testdata/conformance/calls.json#miss-then-hit",
+    "testdata/conformance/calls.json#hit-on-seeded-entry",
+]
 
 [[ability]]
 id = "args.count"
 upstream = "No argument: a warning and a null key. More than two: the extras and the TTL are ignored"
-status = "planned"
+status = "diverged"
 core = true
+reason = "The directive requires one or two positional arguments. Invalid arity fails before a read."
+tests = [
+    "cache_test.go::TestArgumentsAndCloser",
+    "testdata/conformance/calls.json#args-none",
+    "testdata/conformance/calls.json#args-three",
+]
 
 [[ability]]
 id = "key.expression"
 upstream = "Any expression as the key: a literal, an interpolated string, a concatenation"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "testdata/conformance/render.json#interpolated-key",
+    "testdata/conformance/render.json#computed-key",
+    "testdata/conformance/render.json#opener-arguments-evaluate-on-every-render",
+    "testdata/conformance/render.json#per-item-keys-in-foreach",
+]
 
 [[ability]]
 id = "key.integer"
 upstream = "An integer key and its decimal string share one entry"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "cache_test.go::TestLazyCacheHit",
+    "testdata/conformance/render.json#integer-key-shares-string-entry",
+]
 
 [[ability]]
 id = "key.other-types"
 upstream = "null, boolean, float and array keys, coerced with warnings or printed as Array"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Only strings and integers are accepted. Invalid keys fail before the body runs or the store is read."
+tests = [
+    "cache_test.go::TestArgumentsAndCloser",
+    "testdata/conformance/calls.json#key-null",
+    "testdata/conformance/calls.json#key-bool",
+    "testdata/conformance/calls.json#key-float",
+    "testdata/conformance/calls.json#key-array",
+]
 
 [[ability]]
 id = "ttl.seconds"
 upstream = "An integer TTL in seconds"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "values_test.go::TestTTLValues",
+    "testdata/conformance/calls.json#ttl-int",
+]
 
 [[ability]]
 id = "ttl.default"
 upstream = "The configured TTL when the second argument is omitted"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "testdata/conformance/calls.json#default-ttl-call",
+    "testdata/conformance/render.json#default-ttl-from-config",
+]
 
 [[ability]]
 id = "ttl.date"
 upstream = "A DateTimeInterface TTL stores until that instant, rounded up to whole seconds"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "cache_test.go::TestTTLExpiryAndDisabled",
+    "values_test.go::TestTTLValues",
+    "testdata/conformance/calls.json#ttl-date",
+    "testdata/conformance/calls.json#ttl-date-fraction",
+    "testdata/conformance/calls.json#ttl-date-sub-millisecond",
+]
 
 [[ability]]
 id = "ttl.float-string"
 upstream = "A float is truncated; a numeric string is seconds"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "values_test.go::TestTTLValues",
+    "testdata/conformance/calls.json#ttl-float",
+    "testdata/conformance/calls.json#ttl-string-numeric",
+]
 
 [[ability]]
 id = "ttl.non-positive"
 upstream = "A TTL of 0 or less, or a past date: nothing is stored and the key is removed"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "cache_test.go::TestTTLExpiryAndDisabled",
+    "testdata/conformance/calls.json#ttl-zero",
+    "testdata/conformance/calls.json#ttl-negative",
+    "testdata/conformance/calls.json#ttl-date-past",
+    "testdata/conformance/calls.json#disabled-zero-forgets-seeded-entry",
+]
 
 [[ability]]
 id = "ttl.resolved-on-write"
 upstream = "The TTL is converted only when a miss is written, after the body; a hit never looks at it"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "cache_test.go::TestLazyCacheHit",
+    "testdata/conformance/render.json#hit-ignores-unusable-ttl",
+    "testdata/conformance/calls.json#ttl-resolved-only-when-writing",
+]
 
 [[ability]]
 id = "ttl.null"
 upstream = "A null TTL stores forever"
-status = "planned"
+status = "diverged"
 core = true
+reason = "An explicit null on a miss causes ErrTTL. Each stored chunk needs an expiry."
+tests = [
+    "testdata/conformance/calls.json#ttl-null",
+    "testdata/conformance/render.json#ttl-null-stores-forever",
+]
 
 [[ability]]
 id = "ttl.interval"
 upstream = "A DateInterval TTL is added to now"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Supply seconds or an absolute date. A PHP DateInterval has no supported GoBlade TTL equivalent."
+tests = [
+    "testdata/conformance/calls.json#ttl-interval",
+]
 
 [[ability]]
 id = "ttl.other-types"
 upstream = "true stores 1 second, false nothing, and a non-numeric string 1 second"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Booleans, non-numeric strings and non-finite numbers cause ErrTTL on a miss."
+tests = [
+    "values_test.go::TestTTLValues",
+    "testdata/conformance/calls.json#ttl-true",
+    "testdata/conformance/calls.json#ttl-false",
+    "testdata/conformance/calls.json#ttl-string-nonnumeric",
+]
 
 [[ability]]
 id = "ttl.range"
 upstream = "Any TTL PHP can represent, up to the year 9999"
-status = "planned"
+status = "diverged"
 core = false
+reason = "TTL is limited to 100 years for both a template miss and application startup."
+tests = [
+    "cache_test.go::TestConfigValidation",
+    "values_test.go::TestTTLValues",
+    "testdata/conformance/render.json#ttl-over-100-years",
+]
 
 [[ability]]
 id = "config.enabled"
 upstream = "blade-cache-directive.enabled, default true: false skips every read and keeps every write"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "cache_test.go::TestTTLExpiryAndDisabled",
+    "testdata/conformance/calls.json#disabled-writes-without-reading",
+]
 
 [[ability]]
 id = "config.ttl"
 upstream = "blade-cache-directive.ttl, default 3600"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "laravel/package_test.go::TestLaravelPackage",
+    "testdata/conformance/render.json#default-ttl-from-config",
+]
 
 [[ability]]
 id = "config.env"
 upstream = "BLADE_CACHE_DIRECTIVE_ENABLED and BLADE_CACHE_DIRECTIVE_TTL, with their defaults"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "laravel/package_test.go::TestLaravelPackage",
+    "laravel/package_test.go::TestLaravelEnvironment",
+]
 
 [[ability]]
 id = "config.env-parsing"
 upstream = "PHP's env() conversion and truthiness for the two variables"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Enabled uses Laravel for Go boolean parsing. The default TTL must be a nonnegative whole number of seconds in range."
+tests = [
+    "laravel/package_test.go::TestLaravelEnvironment",
+]
 
 [[ability]]
 id = "config.runtime"
 upstream = "config()->set() between two renders takes effect at the next render"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Configuration belongs to the engine instance. Rebuild the engine to change it, reusing the store if needed."
+tests = [
+    "laravel/package_test.go::TestLaravelEnvironment",
+    "testdata/conformance/render.json#disabled-then-enabled-reads-what-disabled-wrote",
+]
 
 [[ability]]
 id = "config.publish"
 upstream = "vendor:publish --tag=blade-cache-directive-config"
-status = "planned"
+status = "diverged"
 core = false
+reason = "The Go package uses startup environment settings or an explicit Config."
+tests = [
+    "laravel/package_test.go::TestLaravelPackage",
+]
 
 [[ability]]
 id = "provider.registration"
 upstream = "BladeCacheDirectiveServiceProvider registers the config and both directives"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "laravel/package_test.go::TestLaravelPackage",
+    "laravel/package_test.go::TestLaravelBladeOptionAndForeignValues",
+]
 
 [[ability]]
 id = "provider.discovery"
 upstream = "The provider is auto-discovered from composer.json"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Register Package or BladeOption explicitly in the app."
+tests = [
+    "laravel/package_test.go::TestLaravelPackage",
+]
 
 [[ability]]
 id = "facade.alias"
 upstream = "The BladeCacheDirective alias in extra.laravel.aliases"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Render through the registered GoBlade engine. The Go package provides no PHP facade alias."
+tests = [
+    "laravel/package_test.go::TestLaravelBladeOptionAndForeignValues",
+]
 
 [[ability]]
 id = "block.nesting"
 upstream = "Nested @cache blocks"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Each invocation keeps its own key and TTL. Both inner and outer blocks can be written on the first render."
+tests = [
+    "cache_test.go::TestNestedAndPrefixedKeys",
+    "testdata/conformance/render.json#nested-blocks",
+    "testdata/conformance/calls.json#nested-inner-miss",
+]
 
 [[ability]]
 id = "block.body"
 upstream = "The body may hold echoes, loops, includes, stacks and conditionals; it is stored verbatim"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "testdata/conformance/render.json#escaped-echo-inside",
+    "testdata/conformance/render.json#cache-around-foreach",
+    "testdata/conformance/render.json#body-with-include",
+    "testdata/conformance/render.json#stack-push-inside-body",
+    "testdata/conformance/render.json#whitespace-kept",
+]
 
 [[ability]]
 id = "block.control-flow"
 upstream = "@break or @continue inside the body leaves before @endcache"
-status = "planned"
+status = "diverged"
 core = true
+reason = "GoBlade v0.8.0 hides control transfers and deferred parent state from extension callbacks. Keep @parent and transfers targeting an outer loop outside cache blocks."
+tests = [
+    "testdata/conformance/render.json#break-inside-body",
+    "testdata/conformance/render.json#continue-inside-body",
+]
 
 [[ability]]
 id = "block.plain-text"
 upstream = "A view rendered as plain text, such as the text alternative of a plain view mail"
-status = "planned"
+status = "diverged"
 core = true
+reason = "GoBlade v0.8.0 exposes no channel flag to lazy directives. Both Markdown mail channels have access to the same cache, so use the directive only in HTML views."
+tests = [
+    "laravel/package_test.go::TestLaravelMailChannels",
+]
 
 [[ability]]
 id = "body.error"
 upstream = "A body that throws stores nothing; the next render runs it again"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "cache_test.go::TestStoreAndBodyErrors",
+    "testdata/conformance/render.json#throwing-body-stores-nothing",
+]
 
 [[ability]]
 id = "store.default"
 upstream = "The store is the application's default cache store, in its key namespace"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "laravel/package_test.go::TestLaravelPackage",
+]
 
 [[ability]]
 id = "store.drivers"
 upstream = "Every cache store driver the framework offers"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Use Laravel for Go cache drivers. PHP file store fixtures replay with Go memory storage."
+tests = [
+    "laravel/package_test.go::TestLaravelPackage",
+    "laravel/package_test.go::TestLaravelStoreFailure",
+    "testdata/conformance/render.json#file-hit-within-ttl",
+    "testdata/conformance/render.json#file-expiry-at-one-second",
+    "testdata/conformance/render.json#database-hit-within-ttl",
+]
 
 [[ability]]
 id = "store.foreign-value"
 upstream = "An entry under the key that is not a chunk is echoed as PHP casts it"
-status = "planned"
+status = "diverged"
 core = true
+reason = "Non-string, non-null JSON values cause ErrStore. A null value is treated as a miss."
+tests = [
+    "laravel/package_test.go::TestLaravelBladeOptionAndForeignValues",
+]
 
 [[ability]]
 id = "store.write-false"
 upstream = "A put() that returns false is ignored and the chunk is still echoed"
-status = "planned"
+status = "diverged"
 core = false
+reason = "Laravel for Go returns an error on a failed write. The directive propagates it and fails the render."
+tests = [
+    "cache_test.go::TestStoreAndBodyErrors",
+    "laravel/package_test.go::TestLaravelStoreFailure",
+]
 
 [[ability]]
 id = "store.exception"
 upstream = "An exception from the store fails the render"
-status = "planned"
+status = "covered"
 core = true
+tests = [
+    "cache_test.go::TestStoreAndBodyErrors",
+    "laravel/package_test.go::TestLaravelStoreFailure",
+]

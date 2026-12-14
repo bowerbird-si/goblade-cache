@@ -1,0 +1,1395 @@
+{
+  "calls/miss-then-hit/1": {
+    "reason": "A hit performs one store read.",
+    "php": {
+      "at": 1,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0,
+      "calls": [
+        {
+          "via": "directive",
+          "fn": "has",
+          "key": {
+            "t": "string",
+            "v": "g"
+          }
+        },
+        {
+          "via": "has",
+          "fn": "get",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "found": true
+        },
+        {
+          "via": "directive",
+          "fn": "get",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "found": true
+        }
+      ],
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        },
+        {
+          "fn": "get",
+          "key": "g"
+        }
+      ]
+    },
+    "go": {
+      "out": "n=1\n",
+      "ticks": 0,
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        }
+      ]
+    }
+  },
+  "calls/hit-on-seeded-entry/0": {
+    "reason": "A hit performs one store read.",
+    "php": {
+      "at": 0,
+      "out": "seeded\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0,
+      "calls": [
+        {
+          "via": "directive",
+          "fn": "has",
+          "key": {
+            "t": "string",
+            "v": "g"
+          }
+        },
+        {
+          "via": "has",
+          "fn": "get",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "found": true
+        },
+        {
+          "via": "directive",
+          "fn": "get",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "found": true
+        }
+      ],
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        },
+        {
+          "fn": "get",
+          "key": "g"
+        }
+      ]
+    },
+    "go": {
+      "out": "seeded\n",
+      "ticks": 0,
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        }
+      ]
+    }
+  },
+  "calls/ttl-null/0": {
+    "reason": "An explicit null TTL is rejected on a miss.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0,
+      "calls": [
+        {
+          "via": "directive",
+          "fn": "has",
+          "key": {
+            "t": "string",
+            "v": "g"
+          }
+        },
+        {
+          "via": "has",
+          "fn": "get",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "found": false
+        },
+        {
+          "via": "directive",
+          "fn": "put",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "ttl": {
+            "t": "null"
+          },
+          "value": "    n=1\n"
+        }
+      ],
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        },
+        {
+          "fn": "forever",
+          "key": "g"
+        },
+        {
+          "fn": "put",
+          "key": "g",
+          "seconds": 0
+        }
+      ]
+    },
+    "go": {
+      "out": "",
+      "error": "cache: expected seconds or a date with a TTL of at most 100 years",
+      "ticks": 0,
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        }
+      ]
+    }
+  },
+  "calls/ttl-true/0": {
+    "reason": "Boolean TTLs are rejected on a miss.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0,
+      "calls": [
+        {
+          "via": "directive",
+          "fn": "has",
+          "key": {
+            "t": "string",
+            "v": "g"
+          }
+        },
+        {
+          "via": "has",
+          "fn": "get",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "found": false
+        },
+        {
+          "via": "directive",
+          "fn": "put",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "ttl": {
+            "t": "bool",
+            "v": true
+          },
+          "value": "    n=1\n"
+        }
+      ],
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        },
+        {
+          "fn": "put",
+          "key": "g",
+          "seconds": 1
+        }
+      ]
+    },
+    "go": {
+      "out": "",
+      "error": "cache: expected seconds or a date with a TTL of at most 100 years",
+      "ticks": 0,
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        }
+      ]
+    }
+  },
+  "calls/ttl-false/0": {
+    "reason": "Boolean TTLs are rejected on a miss.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0,
+      "calls": [
+        {
+          "via": "directive",
+          "fn": "has",
+          "key": {
+            "t": "string",
+            "v": "g"
+          }
+        },
+        {
+          "via": "has",
+          "fn": "get",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "found": false
+        },
+        {
+          "via": "directive",
+          "fn": "put",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "ttl": {
+            "t": "bool",
+            "v": false
+          },
+          "value": "    n=1\n"
+        }
+      ],
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        },
+        {
+          "fn": "forget",
+          "key": "g"
+        }
+      ]
+    },
+    "go": {
+      "out": "",
+      "error": "cache: expected seconds or a date with a TTL of at most 100 years",
+      "ticks": 0,
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        }
+      ]
+    }
+  },
+  "calls/ttl-string-nonnumeric/0": {
+    "reason": "A TTL string must be numeric.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0,
+      "calls": [
+        {
+          "via": "directive",
+          "fn": "has",
+          "key": {
+            "t": "string",
+            "v": "g"
+          }
+        },
+        {
+          "via": "has",
+          "fn": "get",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "found": false
+        },
+        {
+          "via": "directive",
+          "fn": "put",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "ttl": {
+            "t": "string",
+            "v": "1 hour"
+          },
+          "value": "    n=1\n"
+        }
+      ],
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        },
+        {
+          "fn": "put",
+          "key": "g",
+          "seconds": 1
+        }
+      ]
+    },
+    "go": {
+      "out": "",
+      "error": "cache: expected seconds or a date with a TTL of at most 100 years",
+      "ticks": 0,
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        }
+      ]
+    }
+  },
+  "calls/ttl-interval/0": {
+    "reason": "Use seconds or an absolute date. An interval value fails TTL validation.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0,
+      "calls": [
+        {
+          "via": "directive",
+          "fn": "has",
+          "key": {
+            "t": "string",
+            "v": "g"
+          }
+        },
+        {
+          "via": "has",
+          "fn": "get",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "found": false
+        },
+        {
+          "via": "directive",
+          "fn": "put",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "ttl": {
+            "t": "interval",
+            "v": "P0Y0M0DT0H0M3S"
+          },
+          "value": "    n=1\n"
+        }
+      ],
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        },
+        {
+          "fn": "put",
+          "key": "g",
+          "seconds": 3
+        }
+      ]
+    },
+    "go": {
+      "out": "",
+      "error": "cache: expected seconds or a date with a TTL of at most 100 years",
+      "ticks": 0,
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        }
+      ]
+    }
+  },
+  "calls/ttl-resolved-only-when-writing/0": {
+    "reason": "A hit performs one store read and does not convert the TTL.",
+    "php": {
+      "at": 0,
+      "out": "seeded\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0,
+      "calls": [
+        {
+          "via": "directive",
+          "fn": "has",
+          "key": {
+            "t": "string",
+            "v": "g"
+          }
+        },
+        {
+          "via": "has",
+          "fn": "get",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "found": true
+        },
+        {
+          "via": "directive",
+          "fn": "get",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "found": true
+        }
+      ],
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        },
+        {
+          "fn": "get",
+          "key": "g"
+        }
+      ]
+    },
+    "go": {
+      "out": "seeded\n",
+      "ticks": 0,
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        }
+      ]
+    }
+  },
+  "calls/args-none/0": {
+    "reason": "The port returns an argument error before touching the store.",
+    "php": {
+      "at": 0,
+      "error": {
+        "class": "Illuminate\\View\\ViewException",
+        "message": "Undefined array key 0 (View: {work}/view.blade.php)"
+      },
+      "warnings": [
+        "Undefined array key 0"
+      ],
+      "buffers": 0,
+      "ticks": 0,
+      "calls": [],
+      "store": []
+    },
+    "go": {
+      "out": "",
+      "error": "cache: expected a key and an optional positional TTL",
+      "ticks": 0
+    }
+  },
+  "calls/args-three/0": {
+    "reason": "The port rejects extra arguments before touching the store.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0,
+      "calls": [
+        {
+          "via": "directive",
+          "fn": "has",
+          "key": {
+            "t": "string",
+            "v": "g"
+          }
+        },
+        {
+          "via": "has",
+          "fn": "get",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "found": false
+        },
+        {
+          "via": "directive",
+          "fn": "put",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "ttl": {
+            "t": "int",
+            "v": 3600
+          },
+          "value": "    n=1\n"
+        }
+      ],
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        },
+        {
+          "fn": "put",
+          "key": "g",
+          "seconds": 3600
+        }
+      ]
+    },
+    "go": {
+      "out": "",
+      "error": "cache: expected a key and an optional positional TTL",
+      "ticks": 0
+    }
+  },
+  "calls/key-null/0": {
+    "reason": "Null keys fail validation before touching the store.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0,
+      "calls": [
+        {
+          "via": "directive",
+          "fn": "has",
+          "key": {
+            "t": "null"
+          }
+        },
+        {
+          "via": "has",
+          "fn": "get",
+          "key": {
+            "t": "null"
+          },
+          "found": false
+        },
+        {
+          "via": "directive",
+          "fn": "put",
+          "key": {
+            "t": "null"
+          },
+          "ttl": {
+            "t": "int",
+            "v": 3600
+          },
+          "value": "    n=1\n"
+        }
+      ],
+      "store": [
+        {
+          "fn": "get",
+          "key": null
+        },
+        {
+          "fn": "put",
+          "key": null,
+          "seconds": 3600
+        }
+      ]
+    },
+    "go": {
+      "out": "",
+      "error": "cache: expected a string or integer key",
+      "ticks": 0
+    }
+  },
+  "calls/key-bool/0": {
+    "reason": "Boolean keys fail validation before touching the store.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0,
+      "calls": [
+        {
+          "via": "directive",
+          "fn": "has",
+          "key": {
+            "t": "bool",
+            "v": true
+          }
+        },
+        {
+          "via": "has",
+          "fn": "get",
+          "key": {
+            "t": "bool",
+            "v": true
+          },
+          "found": false
+        },
+        {
+          "via": "directive",
+          "fn": "put",
+          "key": {
+            "t": "bool",
+            "v": true
+          },
+          "ttl": {
+            "t": "int",
+            "v": 3600
+          },
+          "value": "    n=1\n"
+        }
+      ],
+      "store": [
+        {
+          "fn": "get",
+          "key": true
+        },
+        {
+          "fn": "put",
+          "key": true,
+          "seconds": 3600
+        }
+      ]
+    },
+    "go": {
+      "out": "",
+      "error": "cache: expected a string or integer key",
+      "ticks": 0
+    }
+  },
+  "calls/key-float/0": {
+    "reason": "Floating-point keys fail validation before touching the store.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [
+        "Implicit conversion from float 1.5 to int loses precision",
+        "Implicit conversion from float 1.5 to int loses precision"
+      ],
+      "buffers": 0,
+      "ticks": 0,
+      "calls": [
+        {
+          "via": "directive",
+          "fn": "has",
+          "key": {
+            "t": "float",
+            "v": 1.5
+          }
+        },
+        {
+          "via": "has",
+          "fn": "get",
+          "key": {
+            "t": "float",
+            "v": 1.5
+          },
+          "found": false
+        },
+        {
+          "via": "directive",
+          "fn": "put",
+          "key": {
+            "t": "float",
+            "v": 1.5
+          },
+          "ttl": {
+            "t": "int",
+            "v": 3600
+          },
+          "value": "    n=1\n"
+        }
+      ],
+      "store": [
+        {
+          "fn": "get",
+          "key": 1.5
+        },
+        {
+          "fn": "put",
+          "key": 1.5,
+          "seconds": 3600
+        }
+      ]
+    },
+    "go": {
+      "out": "",
+      "error": "cache: expected a string or integer key",
+      "ticks": 0
+    }
+  },
+  "calls/key-array/0": {
+    "reason": "List keys fail validation before touching the store.",
+    "php": {
+      "at": 0,
+      "error": {
+        "class": "Illuminate\\View\\ViewException",
+        "message": "Array to string conversion (View: {work}/view.blade.php)"
+      },
+      "warnings": [
+        "Array to string conversion"
+      ],
+      "buffers": 0,
+      "ticks": 0,
+      "calls": [
+        {
+          "via": "directive",
+          "fn": "has",
+          "key": {
+            "t": "array",
+            "v": [
+              {
+                "t": "string",
+                "v": "a"
+              }
+            ]
+          }
+        },
+        {
+          "via": "has",
+          "fn": "get",
+          "key": {
+            "t": "array",
+            "v": [
+              {
+                "t": "string",
+                "v": "a"
+              }
+            ]
+          },
+          "found": true
+        },
+        {
+          "via": "directive",
+          "fn": "get",
+          "key": {
+            "t": "array",
+            "v": [
+              {
+                "t": "string",
+                "v": "a"
+              }
+            ]
+          },
+          "found": true
+        }
+      ],
+      "store": [
+        {
+          "fn": "get",
+          "key": "a"
+        },
+        {
+          "fn": "get",
+          "key": "a"
+        }
+      ]
+    },
+    "go": {
+      "out": "",
+      "error": "cache: expected a string or integer key",
+      "ticks": 0
+    }
+  },
+  "calls/throwing-body/0": {
+    "reason": "The body error is a GoBlade render error. The directive performs no write.",
+    "php": {
+      "at": 0,
+      "error": {
+        "class": "Illuminate\\View\\ViewException",
+        "message": "boom (View: {work}/view.blade.php)"
+      },
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0,
+      "calls": [
+        {
+          "via": "directive",
+          "fn": "has",
+          "key": {
+            "t": "string",
+            "v": "g"
+          }
+        },
+        {
+          "via": "has",
+          "fn": "get",
+          "key": {
+            "t": "string",
+            "v": "g"
+          },
+          "found": false
+        }
+      ],
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        }
+      ]
+    },
+    "go": {
+      "out": "",
+      "error": "goblade: render error",
+      "ticks": 0,
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        }
+      ]
+    }
+  },
+  "calls/nested-inner-miss/0": {
+    "reason": "Inner and outer blocks each use their own key and write their own chunk.",
+    "php": {
+      "at": 0,
+      "error": {
+        "class": "Illuminate\\View\\ViewException",
+        "message": "Undefined variable $__cache_directive_key (View: {work}/view.blade.php)"
+      },
+      "warnings": [
+        "Undefined variable $__cache_directive_key"
+      ],
+      "buffers": 0,
+      "ticks": 0,
+      "calls": [
+        {
+          "via": "directive",
+          "fn": "has",
+          "key": {
+            "t": "string",
+            "v": "outer"
+          }
+        },
+        {
+          "via": "has",
+          "fn": "get",
+          "key": {
+            "t": "string",
+            "v": "outer"
+          },
+          "found": false
+        },
+        {
+          "via": "directive",
+          "fn": "has",
+          "key": {
+            "t": "string",
+            "v": "inner"
+          }
+        },
+        {
+          "via": "has",
+          "fn": "get",
+          "key": {
+            "t": "string",
+            "v": "inner"
+          },
+          "found": false
+        },
+        {
+          "via": "directive",
+          "fn": "put",
+          "key": {
+            "t": "string",
+            "v": "inner"
+          },
+          "ttl": {
+            "t": "int",
+            "v": 3600
+          },
+          "value": "    I1\n  "
+        }
+      ],
+      "store": [
+        {
+          "fn": "get",
+          "key": "outer"
+        },
+        {
+          "fn": "get",
+          "key": "inner"
+        },
+        {
+          "fn": "put",
+          "key": "inner",
+          "seconds": 3600
+        }
+      ]
+    },
+    "go": {
+      "out": "O1\n      I1\n    E1\n",
+      "ticks": 0,
+      "store": [
+        {
+          "fn": "get",
+          "key": "outer"
+        },
+        {
+          "fn": "get",
+          "key": "inner"
+        },
+        {
+          "fn": "put",
+          "key": "inner",
+          "seconds": 3600
+        },
+        {
+          "fn": "put",
+          "key": "outer",
+          "seconds": 3600
+        }
+      ]
+    }
+  },
+  "directives/case-sensitive/0": {
+    "reason": "GoBlade recognizes the marker in either case.",
+    "php": {
+      "at": 0,
+      "out": "@CACHE('g')\n    n=1\n@endCache\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=1\n",
+      "ticks": 0
+    }
+  },
+  "directives/escaped-opener-alone/0": {
+    "reason": "GoBlade reports a syntax error for the closer left by the escaped opener.",
+    "php": {
+      "at": 0,
+      "error": {
+        "class": "Illuminate\\View\\ViewException",
+        "message": "Unmatched '}' (View: {work}/view.blade.php)"
+      },
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "",
+      "error": "goblade: syntax error",
+      "ticks": 0
+    }
+  },
+  "directives/endcache-alone/0": {
+    "reason": "GoBlade reports a syntax error for an unmatched closer.",
+    "php": {
+      "at": 0,
+      "error": {
+        "class": "Illuminate\\View\\ViewException",
+        "message": "Unmatched '}' (View: {work}/view.blade.php)"
+      },
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "",
+      "error": "goblade: syntax error",
+      "ticks": 0
+    }
+  },
+  "directives/cache-without-endcache/0": {
+    "reason": "GoBlade reports a syntax error for an unmatched opener.",
+    "php": {
+      "at": 0,
+      "error": {
+        "class": "Illuminate\\View\\ViewException",
+        "message": "Unclosed '{' on line 14 (View: {work}/view.blade.php)"
+      },
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "",
+      "error": "goblade: syntax error",
+      "ticks": 0
+    }
+  },
+  "render/ttl-null-stores-forever/0": {
+    "reason": "An explicit null TTL is rejected on every miss.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "",
+      "error": "cache: expected seconds or a date with a TTL of at most 100 years",
+      "ticks": 0
+    }
+  },
+  "render/ttl-null-stores-forever/1": {
+    "reason": "An explicit null TTL is rejected on every miss.",
+    "php": {
+      "at": 86400,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "",
+      "error": "cache: expected seconds or a date with a TTL of at most 100 years",
+      "ticks": 0
+    }
+  },
+  "render/hit-ignores-unusable-ttl/2": {
+    "reason": "After expiry the invalid TTL fails validation on the miss.",
+    "php": {
+      "at": 61,
+      "out": "n=3\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "",
+      "error": "cache: expected seconds or a date with a TTL of at most 100 years",
+      "ticks": 0
+    }
+  },
+  "render/hit-ignores-unusable-ttl/3": {
+    "reason": "After expiry the invalid TTL fails validation on the miss.",
+    "php": {
+      "at": 63,
+      "out": "n=4\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "",
+      "error": "cache: expected seconds or a date with a TTL of at most 100 years",
+      "ticks": 0
+    }
+  },
+  "render/throwing-body-stores-nothing/0": {
+    "reason": "The body error is a GoBlade render error on both attempts.",
+    "php": {
+      "at": 0,
+      "error": {
+        "class": "Illuminate\\View\\ViewException",
+        "message": "boom (View: {work}/view.blade.php)"
+      },
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "",
+      "error": "goblade: render error",
+      "ticks": 0
+    }
+  },
+  "render/throwing-body-stores-nothing/1": {
+    "reason": "The body error is a GoBlade render error on both attempts.",
+    "php": {
+      "at": 1,
+      "error": {
+        "class": "Illuminate\\View\\ViewException",
+        "message": "boom (View: {work}/view.blade.php)"
+      },
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "",
+      "error": "goblade: render error",
+      "ticks": 0
+    }
+  },
+  "render/nested-blocks/0": {
+    "reason": "Each block keeps its own key. The next render hits the outer chunk.",
+    "php": {
+      "at": 0,
+      "error": {
+        "class": "Illuminate\\View\\ViewException",
+        "message": "Undefined variable $__cache_directive_key (View: {work}/view.blade.php)"
+      },
+      "warnings": [
+        "Undefined variable $__cache_directive_key"
+      ],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "O1\n      I1\n    E1\n",
+      "ticks": 0
+    }
+  },
+  "render/nested-blocks/1": {
+    "reason": "Each block keeps its own key. The next render hits the outer chunk.",
+    "php": {
+      "at": 1,
+      "out": "O2\n      I1\n    E2\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "O1\n      I1\n    E1\n",
+      "ticks": 0
+    }
+  },
+  "render/break-inside-body/0": {
+    "reason": "GoBlade hides the transfer from the callback. A miss can write partial HTML, and a hit skips the break.",
+    "php": {
+      "at": 0,
+      "out": "x1\n",
+      "warnings": [],
+      "buffers": 1,
+      "ticks": 0
+    },
+    "go": {
+      "out": "x1\n",
+      "ticks": 0,
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        },
+        {
+          "fn": "put",
+          "key": "g",
+          "seconds": 60
+        }
+      ]
+    }
+  },
+  "render/break-inside-body/1": {
+    "reason": "GoBlade hides the transfer from the callback. A miss can write partial HTML, and a hit skips the break.",
+    "php": {
+      "at": 1,
+      "out": "x1\n",
+      "warnings": [],
+      "buffers": 1,
+      "ticks": 0
+    },
+    "go": {
+      "out": "x1\nx1\n",
+      "ticks": 0,
+      "store": [
+        {
+          "fn": "get",
+          "key": "g"
+        },
+        {
+          "fn": "get",
+          "key": "g"
+        }
+      ]
+    }
+  },
+  "render/continue-inside-body/0": {
+    "reason": "GoBlade hides the transfer from the callback. A miss can write partial HTML, and a hit skips the continue.",
+    "php": {
+      "at": 0,
+      "out": "x1\nx2\n",
+      "warnings": [],
+      "buffers": 1,
+      "ticks": 0
+    },
+    "go": {
+      "out": "x1\nx2\n",
+      "ticks": 0,
+      "store": [
+        {
+          "fn": "get",
+          "key": "k1"
+        },
+        {
+          "fn": "put",
+          "key": "k1",
+          "seconds": 60
+        },
+        {
+          "fn": "get",
+          "key": "k2"
+        },
+        {
+          "fn": "put",
+          "key": "k2",
+          "seconds": 60
+        }
+      ]
+    }
+  },
+  "render/continue-inside-body/1": {
+    "reason": "GoBlade hides the transfer from the callback. A miss can write partial HTML, and a hit skips the continue.",
+    "php": {
+      "at": 1,
+      "out": "x1\nx2\n",
+      "warnings": [],
+      "buffers": 1,
+      "ticks": 0
+    },
+    "go": {
+      "out": "x1\nx2\n",
+      "ticks": 0,
+      "store": [
+        {
+          "fn": "get",
+          "key": "k1"
+        },
+        {
+          "fn": "get",
+          "key": "k2"
+        }
+      ]
+    }
+  },
+  "render/ttl-over-100-years/0": {
+    "reason": "The Go port rejects lifetimes longer than 100 years.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "",
+      "error": "cache: expected seconds or a date with a TTL of at most 100 years",
+      "ticks": 0
+    }
+  },
+  "render/ttl-over-100-years/1": {
+    "reason": "The Go port rejects lifetimes longer than 100 years.",
+    "php": {
+      "at": 1,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "",
+      "error": "cache: expected seconds or a date with a TTL of at most 100 years",
+      "ticks": 0
+    }
+  },
+  "render/file-hit-within-ttl/0": {
+    "reason": "Replay uses the Go memory store for PHP file store fixtures.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=1\n",
+      "ticks": 0
+    }
+  },
+  "render/file-hit-within-ttl/1": {
+    "reason": "Replay uses the Go memory store for PHP file store fixtures.",
+    "php": {
+      "at": 1,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=1\n",
+      "ticks": 0
+    }
+  },
+  "render/file-hit-within-ttl/2": {
+    "reason": "Replay uses the Go memory store for PHP file store fixtures.",
+    "php": {
+      "at": 60,
+      "out": "n=3\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=3\n",
+      "ticks": 0
+    }
+  },
+  "render/file-expiry-at-one-second/0": {
+    "reason": "Replay uses the Go memory store for PHP file store fixtures.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=1\n",
+      "ticks": 0
+    }
+  },
+  "render/file-expiry-at-one-second/1": {
+    "reason": "Replay uses the Go memory store for PHP file store fixtures.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=1\n",
+      "ticks": 0
+    }
+  },
+  "render/file-expiry-at-one-second/2": {
+    "reason": "Replay uses the Go memory store for PHP file store fixtures.",
+    "php": {
+      "at": 1,
+      "out": "n=3\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=3\n",
+      "ticks": 0
+    }
+  }
+}
