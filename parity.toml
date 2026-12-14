@@ -1,0 +1,276 @@
+# The PHP parity contract for this port. Format: the kit's parity/README.md.
+# Validate with `scripts/kit parity validate`; the README's parity table is generated from it.
+schema = 1
+
+[upstream]
+package = "ryangjchandler/blade-cache-directive"
+version = "1.1.1"
+commit = "de8c812cd175ca5db7ad4eaf016affcdbec0e9ab"     # the full commit SHA of that release
+license = "MIT"
+url = "https://github.com/ryangjchandler/blade-cache-directive"
+
+[fixtures]
+# The fixtures come from their owner, another port of the same package. `scripts/kit parity sync`
+# copies them into `path` and copies the owner's count here; the owner's ability ids are shared.
+count = 88
+source = "github.com/bowerbird-si/oxblade-cache@5fdb7955d201dd60e23ced21b6f32ca72c4d2076:conformance/fixtures"
+path = "testdata/conformance"
+
+[parity]
+level = "partial"
+verified = 2026-12-14
+
+# The ability rows come from the owner: `scripts/kit parity sync` adds them as planned rows. Set each
+# row's status and tests for this port; the ids stay the owner's.
+
+[[ability]]
+id = "directive.cache"
+upstream = "@cache($key, $ttl = null)"
+status = "planned"
+core = true
+
+[[ability]]
+id = "directive.endcache"
+upstream = "@endcache"
+status = "planned"
+core = true
+
+[[ability]]
+id = "directive.spelling"
+upstream = "How Blade spells the directives: case-sensitive, not after a word character, the newline after a tag, @@ escapes, @verbatim, comments"
+status = "planned"
+core = true
+
+[[ability]]
+id = "directive.unbalanced"
+upstream = "@endcache without @cache and @cache without @endcache fail"
+status = "planned"
+core = true
+
+[[ability]]
+id = "directive.endcache-arguments"
+upstream = "@endcache('x'): the arguments are ignored"
+status = "planned"
+core = true
+
+[[ability]]
+id = "directive.hit"
+upstream = "A hit echoes the stored chunk and the body is not rendered"
+status = "planned"
+core = true
+
+[[ability]]
+id = "directive.miss"
+upstream = "A miss renders the body, stores it and echoes it once"
+status = "planned"
+core = true
+
+[[ability]]
+id = "directive.expiry"
+upstream = "A stored chunk is gone at store time plus its TTL"
+status = "planned"
+core = true
+
+[[ability]]
+id = "directive.calls"
+upstream = "has() then get() on a hit, has() then put() on a miss, each with its cache event; a false put() is ignored"
+status = "planned"
+core = true
+
+[[ability]]
+id = "args.count"
+upstream = "No argument: a warning and a null key. More than two: the extras and the TTL are ignored"
+status = "planned"
+core = true
+
+[[ability]]
+id = "key.expression"
+upstream = "Any expression as the key: a literal, an interpolated string, a concatenation"
+status = "planned"
+core = true
+
+[[ability]]
+id = "key.integer"
+upstream = "An integer key and its decimal string share one entry"
+status = "planned"
+core = true
+
+[[ability]]
+id = "key.other-types"
+upstream = "null, boolean, float and array keys, coerced with warnings or printed as Array"
+status = "planned"
+core = false
+
+[[ability]]
+id = "ttl.seconds"
+upstream = "An integer TTL in seconds"
+status = "planned"
+core = true
+
+[[ability]]
+id = "ttl.default"
+upstream = "The configured TTL when the second argument is omitted"
+status = "planned"
+core = true
+
+[[ability]]
+id = "ttl.date"
+upstream = "A DateTimeInterface TTL stores until that instant, rounded up to whole seconds"
+status = "planned"
+core = true
+
+[[ability]]
+id = "ttl.float-string"
+upstream = "A float is truncated; a numeric string is seconds"
+status = "planned"
+core = true
+
+[[ability]]
+id = "ttl.non-positive"
+upstream = "A TTL of 0 or less, or a past date: nothing is stored and the key is removed"
+status = "planned"
+core = true
+
+[[ability]]
+id = "ttl.resolved-on-write"
+upstream = "The TTL is converted only when a miss is written, after the body; a hit never looks at it"
+status = "planned"
+core = true
+
+[[ability]]
+id = "ttl.null"
+upstream = "A null TTL stores forever"
+status = "planned"
+core = true
+
+[[ability]]
+id = "ttl.interval"
+upstream = "A DateInterval TTL is added to now"
+status = "planned"
+core = false
+
+[[ability]]
+id = "ttl.other-types"
+upstream = "true stores 1 second, false nothing, and a non-numeric string 1 second"
+status = "planned"
+core = false
+
+[[ability]]
+id = "ttl.range"
+upstream = "Any TTL PHP can represent, up to the year 9999"
+status = "planned"
+core = false
+
+[[ability]]
+id = "config.enabled"
+upstream = "blade-cache-directive.enabled, default true: false skips every read and keeps every write"
+status = "planned"
+core = true
+
+[[ability]]
+id = "config.ttl"
+upstream = "blade-cache-directive.ttl, default 3600"
+status = "planned"
+core = true
+
+[[ability]]
+id = "config.env"
+upstream = "BLADE_CACHE_DIRECTIVE_ENABLED and BLADE_CACHE_DIRECTIVE_TTL, with their defaults"
+status = "planned"
+core = true
+
+[[ability]]
+id = "config.env-parsing"
+upstream = "PHP's env() conversion and truthiness for the two variables"
+status = "planned"
+core = false
+
+[[ability]]
+id = "config.runtime"
+upstream = "config()->set() between two renders takes effect at the next render"
+status = "planned"
+core = false
+
+[[ability]]
+id = "config.publish"
+upstream = "vendor:publish --tag=blade-cache-directive-config"
+status = "planned"
+core = false
+
+[[ability]]
+id = "provider.registration"
+upstream = "BladeCacheDirectiveServiceProvider registers the config and both directives"
+status = "planned"
+core = true
+
+[[ability]]
+id = "provider.discovery"
+upstream = "The provider is auto-discovered from composer.json"
+status = "planned"
+core = true
+
+[[ability]]
+id = "facade.alias"
+upstream = "The BladeCacheDirective alias in extra.laravel.aliases"
+status = "planned"
+core = false
+
+[[ability]]
+id = "block.nesting"
+upstream = "Nested @cache blocks"
+status = "planned"
+core = false
+
+[[ability]]
+id = "block.body"
+upstream = "The body may hold echoes, loops, includes, stacks and conditionals; it is stored verbatim"
+status = "planned"
+core = true
+
+[[ability]]
+id = "block.control-flow"
+upstream = "@break or @continue inside the body leaves before @endcache"
+status = "planned"
+core = true
+
+[[ability]]
+id = "block.plain-text"
+upstream = "A view rendered as plain text, such as the text alternative of a plain view mail"
+status = "planned"
+core = true
+
+[[ability]]
+id = "body.error"
+upstream = "A body that throws stores nothing; the next render runs it again"
+status = "planned"
+core = true
+
+[[ability]]
+id = "store.default"
+upstream = "The store is the application's default cache store, in its key namespace"
+status = "planned"
+core = true
+
+[[ability]]
+id = "store.drivers"
+upstream = "Every cache store driver the framework offers"
+status = "planned"
+core = true
+
+[[ability]]
+id = "store.foreign-value"
+upstream = "An entry under the key that is not a chunk is echoed as PHP casts it"
+status = "planned"
+core = true
+
+[[ability]]
+id = "store.write-false"
+upstream = "A put() that returns false is ignored and the chunk is still echoed"
+status = "planned"
+core = false
+
+[[ability]]
+id = "store.exception"
+upstream = "An exception from the store fails the render"
+status = "planned"
+core = true
