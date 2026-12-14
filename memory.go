@@ -1,24 +1,43 @@
 package cache
 
 import (
+	"container/list"
 	"context"
 	"sync"
 	"time"
 )
 
-// MemoryStore is a process-local counterpart to PHP's array cache. Its zero
-// value is ready to use. It expires entries on lookup and suits tests and
-// standalone engines with a bounded set of keys.
+const (
+	// DefaultMaxMemoryEntries is the default entry cap for MemoryStore.
+	DefaultMaxMemoryEntries = 1024
+	// DefaultMaxMemoryBytes is the default aggregate key+HTML byte cap for MemoryStore.
+	DefaultMaxMemoryBytes = 16 << 20
+)
+
+// MemoryStore is a bounded, process-local counterpart to PHP's array cache.
+// Its zero value is ready to use with DefaultMaxMemoryEntries and
+// DefaultMaxMemoryBytes. Expired entries are reclaimed on lookup and write, and
+// oldest entries are evicted when a capacity limit is reached.
 type MemoryStore struct {
-	mu      sync.Mutex
-	entries map[string]memoryEntry
-	now     func() time.Time
+	// MaxEntries caps stored keys. Zero uses DefaultMaxMemoryEntries.
+	MaxEntries int
+	// MaxBytes caps total stored key and HTML bytes. Zero uses DefaultMaxMemoryBytes.
+	MaxBytes int
+
+	mu         sync.Mutex
+	entries    map[string]*list.Element
+	order      *list.List
+	totalBytes int
+	now        func() time.Time
 }
 
 type memoryEntry struct {
+	key     string
 	html    string
 	expires time.Time
 }
+
+func (e memoryEntry) size() int { return len(e.key) + len(e.html) }
 
 // NewMemoryStore creates an array-like cache with an optional clock. For
 // deterministic testing, supply the same time source as Config.Now.
@@ -33,6 +52,66 @@ func (m *MemoryStore) clock() time.Time {
 	return time.Now()
 }
 
+func (m *MemoryStore) limits() (maxEntries, maxBytes int) {
+	maxEntries = m.MaxEntries
+	if maxEntries <= 0 {
+		maxEntries = DefaultMaxMemoryEntries
+	}
+	maxBytes = m.MaxBytes
+	if maxBytes <= 0 {
+		maxBytes = DefaultMaxMemoryBytes
+	}
+	return maxEntries, maxBytes
+}
+
+func (m *MemoryStore) removeElement(el *list.Element) {
+	entry := el.Value.(memoryEntry)
+	delete(m.entries, entry.key)
+	m.order.Remove(el)
+	m.totalBytes -= entry.size()
+}
+
+func (m *MemoryStore) deleteLocked(key string) {
+	if el, ok := m.entries[key]; ok {
+		m.removeElement(el)
+	}
+}
+
+func (m *MemoryStore) evictExpiredFront(now time.Time) {
+	if m.order == nil {
+		return
+	}
+	for front := m.order.Front(); front != nil; {
+		next := front.Next()
+		if !now.Before(front.Value.(memoryEntry).expires) {
+			m.removeElement(front)
+			front = next
+			continue
+		}
+		break
+	}
+}
+
+func (m *MemoryStore) evictAllExpired(now time.Time) {
+	if m.order == nil {
+		return
+	}
+	for el := m.order.Front(); el != nil; {
+		next := el.Next()
+		if !now.Before(el.Value.(memoryEntry).expires) {
+			m.removeElement(el)
+		}
+		el = next
+	}
+}
+
+// Len returns the number of entries currently held in memory.
+func (m *MemoryStore) Len() int {
+	m.mu.Lock()
+	defer m.mu.Unlock()
+	return len(m.entries)
+}
+
 // Get reads a live chunk, as PHP's Cache::get does.
 func (m *MemoryStore) Get(ctx context.Context, key string) (string, bool, error) {
 	m.mu.Lock()
@@ -40,12 +119,13 @@ func (m *MemoryStore) Get(ctx context.Context, key string) (string, bool, error)
 	if err := ctx.Err(); err != nil {
 		return "", false, err
 	}
-	entry, ok := m.entries[key]
+	el, ok := m.entries[key]
 	if !ok {
 		return "", false, nil
 	}
+	entry := el.Value.(memoryEntry)
 	if !m.clock().Before(entry.expires) {
-		delete(m.entries, key)
+		m.removeElement(el)
 		return "", false, nil
 	}
 	return entry.html, true, nil
@@ -59,13 +139,34 @@ func (m *MemoryStore) Put(ctx context.Context, key, html string, ttl time.Durati
 	if err := ctx.Err(); err != nil {
 		return err
 	}
+	now := m.clock()
+	m.evictExpiredFront(now)
+	m.deleteLocked(key)
 	if ttl <= 0 {
-		delete(m.entries, key)
 		return nil
 	}
-	if m.entries == nil {
-		m.entries = make(map[string]memoryEntry)
+	maxEntries, maxBytes := m.limits()
+	entry := memoryEntry{key: key, html: html, expires: now.Add(ttl)}
+	size := entry.size()
+	if size > maxBytes {
+		return ErrBudget
 	}
-	m.entries[key] = memoryEntry{html: html, expires: m.clock().Add(ttl)}
+	if m.entries == nil {
+		m.entries = make(map[string]*list.Element)
+		m.order = list.New()
+	}
+	if len(m.entries) >= maxEntries || m.totalBytes+size > maxBytes {
+		m.evictAllExpired(now)
+	}
+	for len(m.entries) >= maxEntries || m.totalBytes+size > maxBytes {
+		front := m.order.Front()
+		if front == nil {
+			break
+		}
+		m.removeElement(front)
+	}
+	el := m.order.PushBack(entry)
+	m.entries[key] = el
+	m.totalBytes += size
 	return nil
 }

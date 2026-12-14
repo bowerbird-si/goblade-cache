@@ -89,7 +89,7 @@ See [Getting started](docs/getting-started.md) and [Laravel for Go](docs/laravel
 <!-- /kit:compatibility -->
 
 <!-- kit:counts -->
-16 tests · 88 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
+17 tests · 88 PHP fixtures · 2 fuzz targets (counted by `kit readme`)
 <!-- /kit:counts -->
 
 <!-- kit:related -->

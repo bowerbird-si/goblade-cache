@@ -3,8 +3,10 @@ package cache_test
 import (
 	"context"
 	"errors"
+	"fmt"
 	"slices"
 	"strconv"
+	"strings"
 	"testing"
 	"time"
 
@@ -74,7 +76,7 @@ func TestLazyCacheHit(t *testing.T) {
 	if bodyCalls != 1 || ttlCalls != 2 {
 		t.Fatalf("body calls %d, TTL expression calls %d", bodyCalls, ttlCalls)
 	}
-	want := []operation{{"get", "blade:chunk:8", 0}, {"put", "blade:chunk:8", 60}, {"get", "blade:chunk:8", 0}}
+	want := []operation{{"get", cache.StorageKey(cache.DefaultConfig().Prefix, "8"), 0}, {"put", cache.StorageKey(cache.DefaultConfig().Prefix, "8"), 60}, {"get", cache.StorageKey(cache.DefaultConfig().Prefix, "8"), 0}}
 	if !slices.Equal(s.ops, want) {
 		t.Fatalf("operations %+v, want %+v", s.ops, want)
 	}
@@ -183,7 +185,7 @@ func TestStoreAndBodyErrors(t *testing.T) {
 			t.Fatal("body failure was swallowed")
 		}
 	}
-	want := []operation{{"get", "blade:chunk:x", 0}, {"get", "blade:chunk:x", 0}}
+	want := []operation{{"get", cache.StorageKey(cache.DefaultConfig().Prefix, "x"), 0}, {"get", cache.StorageKey(cache.DefaultConfig().Prefix, "x"), 0}}
 	if !slices.Equal(s.ops, want) {
 		t.Fatalf("operations %+v, want %+v", s.ops, want)
 	}
@@ -200,7 +202,7 @@ func TestOutputLimits(t *testing.T) {
 	if len(s.ops) != 1 || s.ops[0].Fn != "get" {
 		t.Fatalf("oversized miss performed %+v", s.ops)
 	}
-	if err := s.Store.Put(t.Context(), cfg.Prefix+"x", "abcde", time.Hour); err != nil {
+	if err := s.Store.Put(t.Context(), cache.StorageKey(cfg.Prefix, "x"), "abcde", time.Hour); err != nil {
 		t.Fatal(err)
 	}
 	if _, err := e.RenderString("@cache('x')!@endcache", nil); !errors.Is(err, cache.ErrBudget) {
@@ -246,7 +248,7 @@ func FuzzCacheRender(f *testing.F) {
 		const src = "|@cache(key, ttl){{ body() }}@endcache"
 		data := map[string]any{"key": key, "ttl": 60}
 		if preseed {
-			if err := s.Put(t.Context(), cfg.Prefix+key, text, time.Hour); err != nil {
+			if err := s.Put(t.Context(), cache.StorageKey(cfg.Prefix, key), text, time.Hour); err != nil {
 				t.Fatal(err)
 			}
 			data["ttl"] = nil
@@ -263,5 +265,70 @@ func FuzzCacheRender(f *testing.F) {
 		if (preseed && calls != 0) || (!preseed && calls != 1) {
 			t.Fatalf("preseed=%v, unexpected %d body calls", preseed, calls)
 		}
+	})
+}
+
+func TestGateRegressions(t *testing.T) {
+	t.Run("prefix-isolation", func(t *testing.T) {
+		shared := new(cache.MemoryStore)
+		cfg1 := cache.DefaultConfig()
+		cfg1.Prefix = "team:"
+		cfg2 := cache.DefaultConfig()
+		cfg2.Prefix = "team:eu:"
+		e1 := engine(t, shared, cfg1)
+		e2 := engine(t, shared, cfg2)
+		assertRender(t, e1, "@cache('eu:news')<b>one</b>@endcache", nil, "<b>one</b>")
+		assertRender(t, e2, "@cache('news')<b>two</b>@endcache", nil, "<b>two</b>")
+		assertRender(t, e1, "@cache('eu:news')<b>stale</b>@endcache", nil, "<b>one</b>")
+	})
+
+	t.Run("memory-store-bounds-and-expiry-sweep", func(t *testing.T) {
+		now := time.Date(2026, 12, 14, 12, 0, 0, 0, time.UTC)
+		s := cache.NewMemoryStore(func() time.Time { return now })
+		for i := range 1024 {
+			if err := s.Put(t.Context(), fmt.Sprintf("k%d", i), "x", time.Second); err != nil {
+				t.Fatal(err)
+			}
+			now = now.Add(2 * time.Second)
+		}
+		if got := s.Len(); got != 1 {
+			t.Fatalf("expired entries retained: Len()=%d, want 1", got)
+		}
+		bounded := &cache.MemoryStore{MaxEntries: 2, MaxBytes: 100}
+		for _, k := range []string{"a", "b", "c"} {
+			if err := bounded.Put(t.Context(), k, "val", time.Hour); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if got := bounded.Len(); got != 2 {
+			t.Fatalf("MaxEntries not enforced: Len()=%d, want 2", got)
+		}
+		if _, found, _ := bounded.Get(t.Context(), "a"); found {
+			t.Fatal("oldest entry 'a' should have been evicted")
+		}
+	})
+
+	t.Run("metered-ttl-string", func(t *testing.T) {
+		s := new(cache.MemoryStore)
+		e := engine(t, s, cache.DefaultConfig(), goblade.MaxWork(512))
+		ttl := strings.Repeat("0", 65536) + "1"
+		if _, err := e.RenderString("@cache('k', ttl)<b>x</b>@endcache", map[string]any{"ttl": ttl}); !errors.Is(err, goblade.ErrLimit) {
+			t.Fatalf("got %v, want goblade.ErrLimit", err)
+		}
+	})
+
+	t.Run("typed-nil-store-rejected", func(t *testing.T) {
+		var s *cache.MemoryStore
+		if _, err := cache.Option(s, cache.DefaultConfig()); !errors.Is(err, cache.ErrConfig) || !errors.Is(err, cache.ErrStore) {
+			t.Fatalf("got %v, want ErrConfig + ErrStore", err)
+		}
+	})
+
+	t.Run("named-integer-ttl", func(t *testing.T) {
+		type Seconds int
+		s := new(cache.MemoryStore)
+		e := engine(t, s, cache.DefaultConfig())
+		assertRender(t, e, "@cache('named', ttl)<b>ok</b>@endcache", map[string]any{"ttl": Seconds(30)}, "<b>ok</b>")
+		assertRender(t, e, "@cache('named', ttl)<b>miss</b>@endcache", map[string]any{"ttl": Seconds(30)}, "<b>ok</b>")
 	})
 }

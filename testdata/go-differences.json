@@ -1391,5 +1391,201 @@
       "out": "n=3\n",
       "ticks": 0
     }
+  },
+  "render/disabled-then-enabled-reads-what-disabled-wrote/0": {
+    "reason": "PHP database driver case replayed against Go MemoryStore with pinned PHP outcome.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=1\n",
+      "ticks": 0
+    }
+  },
+  "render/disabled-then-enabled-reads-what-disabled-wrote/1": {
+    "reason": "PHP database driver case replayed against Go MemoryStore with pinned PHP outcome.",
+    "php": {
+      "at": 1,
+      "out": "n=2\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=2\n",
+      "ticks": 0
+    }
+  },
+  "render/disabled-then-enabled-reads-what-disabled-wrote/2": {
+    "reason": "PHP database driver case replayed against Go MemoryStore with pinned PHP outcome.",
+    "php": {
+      "at": 2,
+      "out": "n=2\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=2\n",
+      "ticks": 0
+    }
+  },
+  "render/disabled-zero-deletes-seeded-entry/0": {
+    "reason": "PHP database driver case replayed against Go MemoryStore with pinned PHP outcome.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=1\n",
+      "ticks": 0
+    }
+  },
+  "render/disabled-zero-deletes-seeded-entry/1": {
+    "reason": "PHP database driver case replayed against Go MemoryStore with pinned PHP outcome.",
+    "php": {
+      "at": 1,
+      "out": "n=2\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=2\n",
+      "ticks": 0
+    }
+  },
+  "render/database-hit-within-ttl/0": {
+    "reason": "PHP database driver case replayed against Go MemoryStore with pinned PHP outcome.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=1\n",
+      "ticks": 0
+    }
+  },
+  "render/database-hit-within-ttl/1": {
+    "reason": "PHP database driver case replayed against Go MemoryStore with pinned PHP outcome.",
+    "php": {
+      "at": 1,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=1\n",
+      "ticks": 0
+    }
+  },
+  "render/database-hit-within-ttl/2": {
+    "reason": "PHP database driver case replayed against Go MemoryStore with pinned PHP outcome.",
+    "php": {
+      "at": 60,
+      "out": "n=3\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=3\n",
+      "ticks": 0
+    }
+  },
+  "render/database-expiry-at-one-second/0": {
+    "reason": "PHP database driver case replayed against Go MemoryStore with pinned PHP outcome.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=1\n",
+      "ticks": 0
+    }
+  },
+  "render/database-expiry-at-one-second/1": {
+    "reason": "PHP database driver case replayed against Go MemoryStore with pinned PHP outcome.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=1\n",
+      "ticks": 0
+    }
+  },
+  "render/database-expiry-at-one-second/2": {
+    "reason": "PHP database driver case replayed against Go MemoryStore with pinned PHP outcome.",
+    "php": {
+      "at": 1,
+      "out": "n=3\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=3\n",
+      "ticks": 0
+    }
+  },
+  "render/database-ttl-date/0": {
+    "reason": "PHP database driver case replayed against Go MemoryStore with pinned PHP outcome.",
+    "php": {
+      "at": 0,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=1\n",
+      "ticks": 0
+    }
+  },
+  "render/database-ttl-date/1": {
+    "reason": "PHP database driver case replayed against Go MemoryStore with pinned PHP outcome.",
+    "php": {
+      "at": 2,
+      "out": "n=1\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=1\n",
+      "ticks": 0
+    }
+  },
+  "render/database-ttl-date/2": {
+    "reason": "PHP database driver case replayed against Go MemoryStore with pinned PHP outcome.",
+    "php": {
+      "at": 3,
+      "out": "n=3\n",
+      "warnings": [],
+      "buffers": 0,
+      "ticks": 0
+    },
+    "go": {
+      "out": "n=3\n",
+      "ticks": 0
+    }
   }
 }

@@ -115,8 +115,8 @@ func TestConformance(t *testing.T) {
 						if !reflect.DeepEqual(got, diff.Go) {
 							t.Errorf("%s (%s): Go got %+v, want %+v", id, diff.Reason, got, diff.Go)
 						}
-					} else if input.Store == "file" {
-						t.Errorf("%s: PHP file case needs an explicit Go backend expectation", id)
+					} else if input.Store == "file" || input.Store == "database" {
+						t.Errorf("%s: PHP %s case needs an explicit Go backend expectation", id, input.Store)
 					} else {
 						comparePHP(t, id, got, want.Steps[i])
 					}
@@ -150,10 +150,11 @@ func equalJSON(left, right json.RawMessage) bool {
 func comparePHP(t *testing.T, id string, got goResult, raw json.RawMessage) {
 	t.Helper()
 	var want struct {
-		Out   string
-		Error json.RawMessage
-		Ticks int
-		Store []struct {
+		Out      string
+		Error    json.RawMessage
+		Warnings []any
+		Ticks    int
+		Store    []struct {
 			Fn      string
 			Key     any
 			Seconds int64
@@ -168,7 +169,7 @@ func comparePHP(t *testing.T, id string, got goResult, raw json.RawMessage) {
 	for _, op := range want.Store {
 		store = append(store, operation{Fn: op.Fn, Key: fmt.Sprint(op.Key), Seconds: op.Seconds})
 	}
-	if got.Out != want.Out || got.Ticks != want.Ticks || !reflect.DeepEqual(got.Store, store) || want.Error != nil || got.Error != "" {
+	if got.Out != want.Out || got.Ticks != want.Ticks || !reflect.DeepEqual(got.Store, store) || want.Error != nil || len(want.Warnings) != 0 || got.Error != "" {
 		t.Errorf("%s: Go got %+v, PHP %s", id, got, raw)
 	}
 }
@@ -195,7 +196,7 @@ func replay(t *testing.T, group string, input fixtureCase) []goResult {
 		if seconds == 0 {
 			seconds = 3600
 		}
-		if err := store.Store.Put(t.Context(), cfg.Prefix+key, html, time.Duration(seconds)*time.Second); err != nil {
+		if err := store.Store.Put(t.Context(), cache.StorageKey(cfg.Prefix, key), html, time.Duration(seconds)*time.Second); err != nil {
 			t.Fatal(err)
 		}
 	}
@@ -239,11 +240,12 @@ func replay(t *testing.T, group string, input fixtureCase) []goResult {
 		got := goResult{Out: out, Ticks: ticks, Error: renderError(t, err)}
 		if group == "calls" || input.ID == "break-inside-body" || input.ID == "continue-inside-body" {
 			got.Store = store.ops
+			prefix := cache.StorageKey(cfg.Prefix, "")
 			for i := range got.Store {
-				if !strings.HasPrefix(got.Store[i].Key, cfg.Prefix) {
+				if !strings.HasPrefix(got.Store[i].Key, prefix) {
 					t.Fatalf("unprefixed operation %+v", got.Store[i])
 				}
-				got.Store[i].Key = strings.TrimPrefix(got.Store[i].Key, cfg.Prefix)
+				got.Store[i].Key = strings.TrimPrefix(got.Store[i].Key, prefix)
 			}
 		}
 		results = append(results, got)

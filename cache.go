@@ -4,6 +4,8 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"reflect"
+	"strconv"
 	"time"
 
 	"github.com/bowerbird-si/goblade"
@@ -42,7 +44,7 @@ type Store interface {
 // Config holds the equivalents of PHP's blade-cache-directive settings and
 // the port's limits. Start with DefaultConfig, then override fields as needed.
 type Config struct {
-	// Prefix is prepended verbatim to every key. An empty prefix uses the store's key as supplied.
+	// Prefix namespaces every key via StorageKey. An empty prefix uses the store's key as supplied.
 	Prefix string
 	// DefaultTTL applies when the template omits the TTL. It must be whole seconds.
 	DefaultTTL time.Duration
@@ -61,6 +63,28 @@ func DefaultConfig() Config {
 	return Config{Prefix: "blade:chunk:", DefaultTTL: time.Hour, Enabled: true}
 }
 
+// StorageKey combines a non-empty namespace prefix with key using a length
+// delimiter so distinct prefixes cannot collide on a shared store. An empty
+// prefix returns key verbatim.
+func StorageKey(prefix, key string) string {
+	if prefix == "" {
+		return key
+	}
+	return strconv.Itoa(len(prefix)) + ":" + prefix + ":" + key
+}
+
+func isNilStore(store Store) bool {
+	if store == nil {
+		return true
+	}
+	v := reflect.ValueOf(store)
+	switch v.Kind() {
+	case reflect.Pointer, reflect.Interface, reflect.Map, reflect.Slice, reflect.Func, reflect.Chan:
+		return v.IsNil()
+	}
+	return false
+}
+
 // Option validates cfg and returns the GoBlade equivalent of registering
 // PHP's BladeCacheDirectiveServiceProvider. Pass the result to goblade.New.
 func Option(store Store, cfg Config) (goblade.Option, error) {
@@ -70,7 +94,7 @@ func Option(store Store, cfg Config) (goblade.Option, error) {
 	if cfg.MaxEntryBytes < 0 {
 		return nil, fmt.Errorf("%w: MaxEntryBytes must be nonnegative", ErrConfig)
 	}
-	if store == nil {
+	if isNilStore(store) {
 		return nil, fmt.Errorf("%w: %w: missing store", ErrConfig, ErrStore)
 	}
 	if cfg.MaxEntryBytes == 0 {
@@ -102,7 +126,7 @@ func (d directive) render(ctx *goblade.DirectiveContext, body goblade.RenderBody
 	if err := ctx.ChargeWork(len(key)); err != nil {
 		return zero, err
 	}
-	key = d.config.Prefix + key
+	key = StorageKey(d.config.Prefix, key)
 	if d.config.Enabled {
 		html, found, err := d.store.Get(ctx.Context, key)
 		if err != nil {
@@ -125,6 +149,11 @@ func (d directive) render(ctx *goblade.DirectiveContext, body goblade.RenderBody
 	}
 	ttl := d.config.DefaultTTL
 	if len(ctx.Args) == 2 {
+		if v := reflect.ValueOf(ctx.Args[1].Value); v.IsValid() && v.Kind() == reflect.String {
+			if err := ctx.ChargeWork(v.Len()); err != nil {
+				return zero, err
+			}
+		}
 		ttl, err = resolveTTL(ctx.Args[1].Value, func() time.Time { return d.config.Now(ctx.Context) })
 		if err != nil {
 			return zero, err

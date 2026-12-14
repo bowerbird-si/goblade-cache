@@ -27,39 +27,8 @@ func cacheKey(value any) (string, error) {
 
 func resolveTTL(value any, now func() time.Time) (time.Duration, error) {
 	switch value := value.(type) {
-	case int:
-		return seconds(int64(value))
-	case int8:
-		return seconds(int64(value))
-	case int16:
-		return seconds(int64(value))
-	case int32:
-		return seconds(int64(value))
-	case int64:
-		return seconds(value)
-	case uint:
-		return unsignedSeconds(uint64(value))
-	case uint8:
-		return seconds(int64(value))
-	case uint16:
-		return seconds(int64(value))
-	case uint32:
-		return seconds(int64(value))
-	case uint64:
-		return unsignedSeconds(value)
-	case float64:
-		return floatSeconds(value)
-	case float32:
-		return floatSeconds(float64(value))
-	case string:
-		number, ok := format.FromNumericString(value)
-		if !ok {
-			return 0, ErrTTL
-		}
-		if number.IsInt() {
-			return seconds(number.Int64())
-		}
-		return floatSeconds(number.Float64())
+	case time.Duration:
+		return 0, fmt.Errorf("%w, got %T", ErrTTL, value)
 	case time.Time:
 		return dateTTL(value, now())
 	case interface{ Time() time.Time }:
@@ -68,6 +37,27 @@ func resolveTTL(value any, now func() time.Time) (time.Duration, error) {
 			return 0, ErrTTL
 		}
 		return dateTTL(value.Time(), now())
+	}
+	v := reflect.ValueOf(value)
+	if !v.IsValid() {
+		return 0, fmt.Errorf("%w, got %T", ErrTTL, value)
+	}
+	switch v.Kind() {
+	case reflect.Int, reflect.Int8, reflect.Int16, reflect.Int32, reflect.Int64:
+		return seconds(v.Int())
+	case reflect.Uint, reflect.Uint8, reflect.Uint16, reflect.Uint32, reflect.Uint64, reflect.Uintptr:
+		return unsignedSeconds(v.Uint())
+	case reflect.Float32, reflect.Float64:
+		return floatSeconds(v.Float())
+	case reflect.String:
+		number, ok := format.FromNumericString(v.String())
+		if !ok {
+			return 0, ErrTTL
+		}
+		if number.IsInt() {
+			return seconds(number.Int64())
+		}
+		return floatSeconds(number.Float64())
 	default:
 		return 0, fmt.Errorf("%w, got %T", ErrTTL, value)
 	}

@@ -46,7 +46,7 @@ func TestLaravelPackage(t *testing.T) {
 	ctx := client.TravelTo(base).Context()
 	assertView(t, ctx, "view", "first", "<b>first</b>", nil)
 	assertView(t, ctx, "view", "second", "<b>first</b>", nil)
-	key := cache.DefaultConfig().Prefix + "news"
+	key := cache.StorageKey(cache.DefaultConfig().Prefix, "news")
 	if got, found, err := frameworkcache.Get[string](ctx, key); err != nil || !found || got != "<b>first</b>" {
 		t.Fatalf("default store returned %q, %t, %v", got, found, err)
 	}
@@ -73,7 +73,7 @@ func TestLaravelBladeOptionAndForeignValues(t *testing.T) {
 		Packages: []framework.Package{blade.Package(blade.WithFS(views), opt)},
 	}, laraveltest.Env(map[string]string{"APP_DEBUG": "false"}))
 	ctx := client.Context()
-	key := cache.DefaultConfig().Prefix + "news"
+	key := cache.StorageKey(cache.DefaultConfig().Prefix, "news")
 	for _, value := range []any{42, true, []string{"wrong"}, map[string]string{"html": "<i>wrong</i>"}} {
 		if err := frameworkcache.Put(ctx, key, value, time.Minute); err != nil {
 			t.Fatal(err)
@@ -96,7 +96,7 @@ func TestLaravelEnvironment(t *testing.T) {
 	assertView(t, ctx, "view", "first", "<b>first</b>", nil)
 	assertView(t, ctx, "view", "second", "<b>second</b>", nil)
 	assertView(t, ctx, "zero", "forget", "<b>forget</b>", nil)
-	if _, found, err := frameworkcache.Get[string](ctx, cache.DefaultConfig().Prefix+"news"); err != nil || found {
+	if _, found, err := frameworkcache.Get[string](ctx, cache.StorageKey(cache.DefaultConfig().Prefix, "news")); err != nil || found {
 		t.Fatalf("zero TTL left an entry: %t, %v", found, err)
 	}
 	for _, ttl := range []string{"-1", "4000000000", "999999999999999999999", "1 hour", "1.5"} {

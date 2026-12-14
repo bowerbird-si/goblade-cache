@@ -38,7 +38,7 @@ func Example() {
 }
 ```
 
-`DefaultConfig()` enables reads, sets a one-hour default TTL and reserves the
-`blade:chunk:` prefix. The example uses an explicit TTL of 60 seconds. Keep the
+`DefaultConfig()` enables reads, sets a one-hour default TTL and namespaces keys
+with `blade:chunk:` via `cache.StorageKey`. The example uses an explicit TTL of 60 seconds. Keep the
 same store across renders. Use the [Laravel adapter](laravel.md) to use your
 application's default cache instead of a process-local store.

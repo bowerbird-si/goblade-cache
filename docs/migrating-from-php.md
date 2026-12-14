@@ -7,7 +7,7 @@ Keep the same block markers when moving a PHP Blade view to GoBlade. Update argu
 | `@cache('sidebar', 300)` | `@cache('sidebar', 300)` |
 | `@cache($key)` | `@cache(key)` |
 | `@cache("item_{$item}", 60)` | `@cache(php.sprintf('item_%d', item), 60)` |
-| `@cache('news', now()->addSeconds(3))` | `@cache('news', carbon.addSeconds(carbon.now(), 3))` |
+| `@cache('news', now()->addSeconds(3))` | `@cache('news', until)` with `until := date.Now(r).Add(3 * time.Second)` (or `carbon.addSeconds(carbon.now(), 3)` when using wall time) |
 
 - A hit takes one read. Store errors fail the render.
 - Pass one or two positional arguments. Use a string or integer key. PHP's
@@ -26,8 +26,13 @@ Keep the same block markers when moving a PHP Blade view to GoBlade. Update argu
   Go apps use neither Composer discovery, facade aliases nor vendor publishing.
   Rebuild the engine to change the configuration. Laravel for Go parses
   `Enabled` as a boolean and the default TTL as whole seconds.
-- Chunks use the application cache's driver and prefix, plus the directive
-  prefix. PHP file-driver fixtures use Go memory storage in the replay. Foreign
-  non-string values in the Laravel cache cause an error, and null is a miss.
+- In Laravel for Go, pass a `time.Time` computed from `date.Now(ctx)` in view
+  data when tests travel the application clock. GoBlade's `carbon.now()` reads
+  the Blade engine clock (`goblade.WithClock`, defaulting to wall time), which
+  is separate from Laravel's per-context `date.Now(ctx)`.
+- Chunks use the application cache's driver and prefix, plus the length-delimited
+  directive prefix (`cache.StorageKey`). PHP file-driver and database-driver
+  fixtures use Go memory storage in the replay with pinned PHP expectations.
+  Foreign non-string values in the Laravel cache cause an error, and null is a miss.
 
 The [parity matrix](../parity.toml) links each ability to its evidence.
