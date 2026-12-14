@@ -294,6 +294,21 @@ func TestGateRegressions(t *testing.T) {
 		if got := s.Len(); got != 1 {
 			t.Fatalf("expired entries retained: Len()=%d, want 1", got)
 		}
+		// Mixed TTLs: a live long-TTL entry ahead of an expired short-TTL entry.
+		mixed := cache.NewMemoryStore(func() time.Time { return now })
+		if err := mixed.Put(t.Context(), "long", "x", time.Hour); err != nil {
+			t.Fatal(err)
+		}
+		if err := mixed.Put(t.Context(), "short", "y", time.Second); err != nil {
+			t.Fatal(err)
+		}
+		now = now.Add(2 * time.Second)
+		if err := mixed.Put(t.Context(), "fresh", "z", time.Hour); err != nil {
+			t.Fatal(err)
+		}
+		if got := mixed.Len(); got != 2 {
+			t.Fatalf("mixed-TTL expired entry retained: Len()=%d, want 2", got)
+		}
 		bounded := &cache.MemoryStore{MaxEntries: 2, MaxBytes: 100}
 		for _, k := range []string{"a", "b", "c"} {
 			if err := bounded.Put(t.Context(), k, "val", time.Hour); err != nil {

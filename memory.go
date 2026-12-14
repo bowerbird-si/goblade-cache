@@ -77,21 +77,6 @@ func (m *MemoryStore) deleteLocked(key string) {
 	}
 }
 
-func (m *MemoryStore) evictExpiredFront(now time.Time) {
-	if m.order == nil {
-		return
-	}
-	for front := m.order.Front(); front != nil; {
-		next := front.Next()
-		if !now.Before(front.Value.(memoryEntry).expires) {
-			m.removeElement(front)
-			front = next
-			continue
-		}
-		break
-	}
-}
-
 func (m *MemoryStore) evictAllExpired(now time.Time) {
 	if m.order == nil {
 		return
@@ -140,7 +125,7 @@ func (m *MemoryStore) Put(ctx context.Context, key, html string, ttl time.Durati
 		return err
 	}
 	now := m.clock()
-	m.evictExpiredFront(now)
+	m.evictAllExpired(now)
 	m.deleteLocked(key)
 	if ttl <= 0 {
 		return nil
@@ -154,9 +139,6 @@ func (m *MemoryStore) Put(ctx context.Context, key, html string, ttl time.Durati
 	if m.entries == nil {
 		m.entries = make(map[string]*list.Element)
 		m.order = list.New()
-	}
-	if len(m.entries) >= maxEntries || m.totalBytes+size > maxBytes {
-		m.evictAllExpired(now)
 	}
 	for len(m.entries) >= maxEntries || m.totalBytes+size > maxBytes {
 		front := m.order.Front()
